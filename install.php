@@ -11,10 +11,10 @@ function plugin_guardiankeyauth_install() {
         `iv` TEXT
     ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;";
     
-    $DB->query($query);
+    $DB->doQuery($query);
 
     // Insert config default (single line table)
-    $DB->query("INSERT INTO `glpi_plugin_guardiankeyauth_configs` (`orgid`, `authgroupid`, `key`, `iv`)
+    $DB->doQuery("INSERT INTO `glpi_plugin_guardiankeyauth_configs` (`orgid`, `authgroupid`, `key`, `iv`)
                 VALUES ('', '', '', '')");
 
     $file = GLPI_ROOT . "/front/login.php";
@@ -106,7 +106,7 @@ function plugin_guardiankeyauth_install() {
 
 function plugin_guardiankeyauth_uninstall() {
    global $DB;
-   $DB->query("DROP TABLE IF EXISTS `glpi_plugin_guardiankeyauth_configs`");
+   $DB->doQuery("DROP TABLE IF EXISTS `glpi_plugin_guardiankeyauth_configs`");
 
    $file = GLPI_ROOT . "/front/login.php";
 

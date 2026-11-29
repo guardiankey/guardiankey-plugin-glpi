@@ -16,7 +16,7 @@ function plugin_version_guardiankeyauth() {
         'license'        => 'MIT',
         'homepage'       => 'https://guardiankey.io',
         'minGlpiVersion' => '9.4',
-        'maxGlpiVersion' => '10.0.20'
+        'maxGlpiVersion' => '11.0.2'
     ];
 }
 
