@@ -4,19 +4,25 @@ include('../../../inc/includes.php');
 
 global $DB, $CFG_GLPI;
 
+// Only GLPI config admins may read or change this page (also forces login).
+Session::checkRight('config', UPDATE);
+
 
 if (isset($_POST['update_config'])) {
 
-    $DB->update(
-        'glpi_plugin_guardiankeyauth_configs',
-        [
-            'orgid'        => $_POST['orgid'],
-            'authgroupid'  => $_POST['authgroupid'],
-            '`key`'        => $_POST['key'],  // palavra reservada
-            'iv'           => $_POST['iv'],
-        ],
-        ['id' => 1]
-    );
+    $fields = [
+        'orgid'       => $_POST['orgid'],
+        'authgroupid' => $_POST['authgroupid'],
+    ];
+    // key/iv are never echoed back; blank field means "keep current value"
+    if ($_POST['key'] !== '') {
+        $fields['`key`'] = $_POST['key'];  // palavra reservada
+    }
+    if ($_POST['iv'] !== '') {
+        $fields['iv'] = $_POST['iv'];
+    }
+
+    $DB->update('glpi_plugin_guardiankeyauth_configs', $fields, ['id' => 1]);
 
     Html::redirect($CFG_GLPI['root_doc'] . '/front/plugin.php');
     exit;
@@ -55,8 +61,9 @@ echo "<tr><th colspan='2'>GuardianKey Configuration</th></tr>";
 
 echo "<tr><td>Organization ID:</td><td><input type='text' name='orgid' value='" . htmlescape($config['orgid']) . "' style='width:100%'></td></tr>";
 echo "<tr><td>AuthGroup ID:</td><td><input type='text' name='authgroupid' value='" . htmlescape($config['authgroupid']) . "' style='width:100%'></td></tr>";
-echo "<tr><td>Key:</td><td><input type='text' name='key' value='" . htmlescape($config['key']) . "' style='width:100%'></td></tr>";
-echo "<tr><td>IV:</td><td><input type='text' name='iv' value='" . htmlescape($config['iv']) . "' style='width:100%'></td></tr>";
+$keep = "placeholder='(unchanged — leave blank to keep current value)'";
+echo "<tr><td>Key:</td><td><input type='password' name='key' value='' autocomplete='off' $keep style='width:100%'></td></tr>";
+echo "<tr><td>IV:</td><td><input type='password' name='iv' value='' autocomplete='off' $keep style='width:100%'></td></tr>";
 
 echo "<tr><td colspan='2' class='center'>";
 echo Html::submit(__('Save'), ['name' => 'update_config', 'class' => 'submit']);
